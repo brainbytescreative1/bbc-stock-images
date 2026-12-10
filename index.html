@@ -114,6 +114,8 @@
   .copy { width: 100%; cursor: pointer; font: inherit; font-size: 12px; }
   .actions { display: flex; flex-direction: column; gap: 6px; margin-top: auto; }
   .actions .copy { margin-top: 0; white-space: nowrap; }
+  .copy.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  .copy.primary:hover { border-color: var(--accent); filter: brightness(1.12); }
   .copy:hover { border-color: var(--muted); }
   .empty { padding: 60px 0; text-align: center; color: var(--muted); }
   .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 14px; }
@@ -263,7 +265,7 @@
           '<p class="info"><b>Source:</b> ' + source(d.u) + '</p>' +
           (d.a ? '<p class="info"><b>Alt text:</b> ' + esc(d.a) + '</p>' : '') +
           '<div class="actions">' +
-            '<button type="button" class="copy" data-copy="' + esc(d.u) + '" data-label="Copy link">Copy link</button>' +
+            '<button type="button" class="copy primary" data-copy="' + esc(d.u) + '" data-label="Copy link">Copy link</button>' +
             (d.a ? '<button type="button" class="copy" data-copy="' + esc(d.a) + '" data-label="Copy alt text">Copy alt text</button>' : '') +
           '</div>' +
         '</div></article>';
