@@ -141,6 +141,11 @@
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="Search images, e.g. smiling family, braces, dentist" autocomplete="off" aria-label="Search images">
     </label>
+    <select id="src" aria-label="Source">
+      <option value="All">All sources</option>
+      <option value="iStock">iStock</option>
+      <option value="Drive">Drive</option>
+    </select>
     <select id="sort" aria-label="Sort">
       <option value="sheet">Sheet order</option>
       <option value="title">Title A–Z</option>
@@ -171,8 +176,8 @@
   var DATA_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRx5H4eCvhR9eWhAXmToXbj9HCqFuwR3WY-n1lTqwjLzrsN5shrfWPzBwB66gHzc4QGhR9oq5IvgfnW/pub?gid=0&single=true&output=csv';
 
   var DATA = [];
-  var PER_PAGE_OPTIONS = [25, 50, 100];
-  var state = { cat: 'All', q: '', sort: 'sheet', per: 25, page: 1 };
+  var PER_PAGE_OPTIONS = [10, 25, 50, 100];
+  var state = { cat: 'All', src: 'All', q: '', sort: 'sheet', per: 10, page: 1 };
   var loadedAt = new Date();
 
   var $ = function (id) { return document.getElementById(id); };
@@ -183,16 +188,20 @@
   };
 
   function categories() {
-    var counts = {};
-    DATA.forEach(function (d) { counts[d.c] = (counts[d.c] || 0) + 1; });
+    var counts = {}, total = 0;
+    DATA.forEach(function (d) {
+      if (!(d.c in counts)) counts[d.c] = 0;
+      if (state.src === 'All' || source(d.u) === state.src) { counts[d.c]++; total++; }
+    });
     var names = Object.keys(counts).sort(function (a, b) { return a.localeCompare(b); });
-    return [{ name: 'All', n: DATA.length }].concat(names.map(function (k) { return { name: k, n: counts[k] }; }));
+    return [{ name: 'All', n: total }].concat(names.map(function (k) { return { name: k, n: counts[k] }; }));
   }
 
   function filtered() {
     var words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
     var list = DATA.filter(function (d) {
       if (state.cat !== 'All' && d.c !== state.cat) return false;
+      if (state.src !== 'All' && source(d.u) !== state.src) return false;
       var hay = (d.t + ' ' + d.c).toLowerCase();
       return words.every(function (w) { return hay.indexOf(w) !== -1; });
     });
@@ -240,7 +249,7 @@
     var pager = pagerHTML(list.length, pages, start, page.length);
     $('pagerTop').innerHTML = pager; $('pagerBottom').innerHTML = pager;
     $('pagerTop').hidden = $('pagerBottom').hidden = list.length === 0;
-    var where = state.cat === 'All' ? 'all categories' : state.cat;
+    var where = (state.cat === 'All' ? 'all categories' : state.cat) + (state.src === 'All' ? '' : ' from ' + state.src);
     $('status').textContent = list.length + ' image' + (list.length === 1 ? '' : 's') + ' in ' + where +
       ' · synced from the spreadsheet at ' + loadedAt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   }
@@ -325,6 +334,7 @@
     if (b) { update({ cat: b.getAttribute('data-cat') }); window.scrollTo(0, 0); }
   });
   $('catSelect').addEventListener('change', function (e) { update({ cat: e.target.value }); });
+  $('src').addEventListener('change', function (e) { update({ src: e.target.value }); });
   $('sort').addEventListener('change', function (e) { update({ sort: e.target.value }); });
   var timer;
   $('q').addEventListener('input', function (e) {
