@@ -105,12 +105,13 @@
   }
   .info { margin: 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
   .info b { font-weight: 500; color: var(--ink); }
-  .open {
+  .copy {
     display: flex; align-items: center; justify-content: center; margin-top: auto; height: 30px; padding: 0 10px; font-size: 12px;
     border-radius: 8px; flex: none; color: var(--ink); background: var(--panel);
     border: 1px solid var(--line); text-decoration: none;
   }
-  .open:hover { border-color: var(--muted); }
+  .copy { width: 100%; cursor: pointer; font: inherit; font-size: 12px; }
+  .copy:hover { border-color: var(--muted); }
   .empty { padding: 60px 0; text-align: center; color: var(--muted); }
   .more { display: block; margin: 24px auto 0; }
   .catselect { display: none; }
@@ -219,7 +220,7 @@
         '<div class="meta"><p class="title">' + esc(d.t) + '</p>' +
           '<p class="info"><b>Category:</b> ' + esc(d.c) + '</p>' +
           '<p class="info"><b>Source:</b> ' + source(d.u) + '</p>' +
-          '<a class="open" href="' + esc(d.u) + '" target="_blank" rel="noopener">Open link</a>' +
+          '<button type="button" class="copy" data-url="' + esc(d.u) + '">Copy link</button>' +
         '</div></article>';
     }).join('');
     $('empty').hidden = list.length > 0;
@@ -299,6 +300,22 @@
     timer = setTimeout(function () { update({ q: e.target.value.trim() }); }, 150);
   });
   $('more').addEventListener('click', function () { state.shown += PAGE; renderGrid(); });
+
+  $('grid').addEventListener('click', function (e) {
+    var b = e.target.closest('.copy');
+    if (!b) return;
+    var url = b.getAttribute('data-url');
+    var done = function () { b.textContent = 'Copied!'; setTimeout(function () { b.textContent = 'Copy link'; }, 1500); };
+    var fallback = function () {
+      var ta = document.createElement('textarea');
+      ta.value = url; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (err) { b.textContent = 'Copy failed'; }
+      ta.remove();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, fallback);
+    } else { fallback(); }
+  });
 
   $('refresh').addEventListener('click', load);
 
