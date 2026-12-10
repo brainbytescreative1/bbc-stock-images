@@ -265,8 +265,8 @@
           '<p class="info"><b>Source:</b> ' + source(d.u) + '</p>' +
           (d.a ? '<p class="info"><b>Alt text:</b> ' + esc(d.a) + '</p>' : '') +
           '<div class="actions">' +
-            '<button type="button" class="copy primary" data-copy="' + esc(d.u) + '" data-label="Copy link">Copy link</button>' +
             (d.a ? '<button type="button" class="copy" data-copy="' + esc(d.a) + '" data-label="Copy alt text">Copy alt text</button>' : '') +
+            '<button type="button" class="copy primary" data-copy="' + esc(d.u) + '" data-label="Copy link">Copy link</button>' +
           '</div>' +
         '</div></article>';
     }).join('');
