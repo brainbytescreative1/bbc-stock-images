@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>BBC Stock Image Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --ink: #16191f;
+    --muted: #5d6573;
+    --line: #e3e6eb;
+    --accent: #1f3864;
+    --accent-ink: #ffffff;
+    --chip: #eef1f5;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 4px 14px rgba(16, 24, 40, .06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111318;
+      --panel: #1a1d24;
+      --ink: #eceef2;
+      --muted: #a0a7b4;
+      --line: #2c313b;
+      --accent: #8fb0ea;
+      --accent-ink: #0f1420;
+      --chip: #242833;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.45 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  header {
+    position: sticky; top: 0; z-index: 5;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar {
+    max-width: 1400px; margin: 0 auto; padding: 14px 20px;
+    display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  }
+  h1 { font-size: 18px; font-weight: 700; margin: 0 12px 0 0; letter-spacing: -.01em; }
+  .search {
+    flex: 1 1 260px; min-width: 0;
+    display: flex; align-items: center; gap: 8px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 0 12px; height: 40px;
+  }
+  .search input {
+    flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
+    color: var(--ink); font: inherit; font-size: 15px;
+  }
+  .search svg { flex: none; color: var(--muted); }
+  select, button {
+    font: inherit; color: var(--ink); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 10px; height: 40px; padding: 0 12px;
+    cursor: pointer;
+  }
+  button:hover, select:hover { border-color: var(--muted); }
+  .layout {
+    max-width: 1400px; margin: 0 auto; padding: 20px;
+    display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px;
+  }
+  nav { position: sticky; top: 90px; align-self: start; max-height: calc(100vh - 110px); overflow: auto; }
+  nav h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; }
+  .cats { display: flex; flex-direction: column; gap: 2px; }
+  .cat {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    width: 100%; height: auto; padding: 7px 10px; border: 0; border-radius: 8px;
+    background: transparent; text-align: left;
+  }
+  .cat:hover { background: var(--chip); }
+  .cat .n { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; }
+  .cat[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .cat[aria-pressed="true"] .n { color: inherit; opacity: .8; }
+  .status { color: var(--muted); margin: 0 0 14px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .grid {
+    display: grid; gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    overflow: hidden; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; min-width: 0;
+  }
+  .thumb {
+    display: block; aspect-ratio: 3 / 2; background: var(--chip); overflow: hidden;
+  }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s; }
+  .card:hover .thumb img { transform: scale(1.04); }
+  .meta { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .title {
+    margin: 0; font-weight: 500; text-transform: capitalize;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; }
+  .tag {
+    font-size: 12px; color: var(--muted); background: var(--chip);
+    padding: 2px 8px; border-radius: 999px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .copy {
+    height: 28px; padding: 0 10px; font-size: 12px; border-radius: 8px; flex: none;
+  }
+  .empty { padding: 60px 0; text-align: center; color: var(--muted); }
+  .more { display: block; margin: 24px auto 0; }
+  .catselect { display: none; }
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: 1fr; padding: 16px; }
+    nav { display: none; }
+    .catselect { display: block; flex: 1 1 100%; }
+    .bar { padding: 12px 16px; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>Stock Image Library</h1>
+    <label class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search images, e.g. smiling family, braces, dentist" autocomplete="off" aria-label="Search images">
+    </label>
+    <select id="sort" aria-label="Sort">
+      <option value="sheet">Sheet order</option>
+      <option value="title">Title A–Z</option>
+      <option value="category">Category</option>
+    </select>
+    <select id="catSelect" class="catselect" aria-label="Category"></select>
+    <button id="refresh" type="button" title="Reload the list from the spreadsheet">Refresh</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav aria-label="Categories">
+    <h2>Categories</h2>
+    <div class="cats" id="cats"></div>
+  </nav>
+  <main>
+    <p class="status" id="status"></p>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>No images match. Try a different word or category.</div>
+    <button class="more" id="more" type="button" hidden>Show more</button>
+  </main>
+</div>
+
+<script>
+  // Where the data comes from: the spreadsheet's Downloads tab, as CSV.
+  // Needs columns named Category, Title, iStock URL and Thumbnail URL.
+  var DATA_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRx5H4eCvhR9eWhAXmToXbj9HCqFuwR3WY-n1lTqwjLzrsN5shrfWPzBwB66gHzc4QGhR9oq5IvgfnW/pub?gid=0&single=true&output=csv';
+
+  var DATA = [];
+  var PAGE = 120;
+  var state = { cat: 'All', q: '', sort: 'sheet', shown: PAGE };
+  var loadedAt = new Date();
+
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+
+  function categories() {
+    var counts = {};
+    DATA.forEach(function (d) { counts[d.c] = (counts[d.c] || 0) + 1; });
+    var names = Object.keys(counts).sort(function (a, b) { return a.localeCompare(b); });
+    return [{ name: 'All', n: DATA.length }].concat(names.map(function (k) { return { name: k, n: counts[k] }; }));
+  }
+
+  function filtered() {
+    var words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+    var list = DATA.filter(function (d) {
+      if (state.cat !== 'All' && d.c !== state.cat) return false;
+      var hay = (d.t + ' ' + d.c).toLowerCase();
+      return words.every(function (w) { return hay.indexOf(w) !== -1; });
+    });
+    if (state.sort === 'title') list = list.slice().sort(function (a, b) { return a.t.localeCompare(b.t); });
+    if (state.sort === 'category') list = list.slice().sort(function (a, b) { return a.c.localeCompare(b.c) || a.t.localeCompare(b.t); });
+    return list;
+  }
+
+  function renderCats() {
+    var cats = categories();
+    $('cats').innerHTML = cats.map(function (c) {
+      return '<button type="button" class="cat" data-cat="' + esc(c.name) + '" aria-pressed="' + (c.name === state.cat) + '">' +
+        '<span>' + esc(c.name) + '</span><span class="n">' + c.n + '</span></button>';
+    }).join('');
+    $('catSelect').innerHTML = cats.map(function (c) {
+      return '<option value="' + esc(c.name) + '"' + (c.name === state.cat ? ' selected' : '') + '>' +
+        esc(c.name) + ' (' + c.n + ')</option>';
+    }).join('');
+  }
+
+  function renderGrid() {
+    var list = filtered();
+    var page = list.slice(0, state.shown);
+    $('grid').innerHTML = page.map(function (d) {
+      return '<article class="card">' +
+        '<a class="thumb" href="' + esc(d.u) + '" target="_blank" rel="noopener" title="Open on iStock">' +
+          (d.i ? '<img loading="lazy" referrerpolicy="no-referrer" src="' + esc(d.i) + '" alt="' + esc(d.t) + '">' : '') +
+        '</a>' +
+        '<div class="meta"><p class="title">' + esc(d.t) + '</p>' +
+          '<div class="row"><span class="tag">' + esc(d.c) + '</span>' +
+          '<button type="button" class="copy" data-url="' + esc(d.u) + '">Copy link</button></div>' +
+        '</div></article>';
+    }).join('');
+    $('empty').hidden = list.length > 0;
+    $('more').hidden = list.length <= state.shown;
+    $('more').textContent = 'Show more (' + (list.length - state.shown) + ' left)';
+    var where = state.cat === 'All' ? 'all categories' : state.cat;
+    $('status').textContent = list.length + ' image' + (list.length === 1 ? '' : 's') + ' in ' + where +
+      ' · synced from the spreadsheet at ' + loadedAt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  }
+
+  function parseCSV(text) {
+    var rows = [], row = [], field = '', q = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (q) {
+        if (ch === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; }
+        else field += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === ',') { row.push(field); field = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(field); rows.push(row); row = []; field = '';
+      } else field += ch;
+    }
+    if (field || row.length) { row.push(field); rows.push(row); }
+    return rows;
+  }
+
+  function toRecords(rows) {
+    var head = (rows[0] || []).map(function (h) { return h.trim().toLowerCase(); });
+    var col = function (n) { return head.indexOf(n); };
+    var cC = col('category'), cT = col('title'), cU = col('istock url'), cI = col('thumbnail url');
+    if (cU < 0 || cI < 0) throw new Error('The sheet needs "iStock URL" and "Thumbnail URL" columns.');
+    var out = [];
+    for (var r = 1; r < rows.length; r++) {
+      var x = rows[r], u = (x[cU] || '').trim(), img = (x[cI] || '').trim();
+      if (!u && !img) continue;
+      out.push({ t: (x[cT] || '').trim(), c: (x[cC] || '').trim() || 'Uncategorized', u: u, i: /^https:\/\//.test(img) ? img : '' });
+    }
+    return out;
+  }
+
+  function load() {
+    var btn = $('refresh');
+    btn.disabled = true; btn.textContent = 'Loading…';
+    var url = DATA_URL + (DATA_URL.indexOf('?') < 0 ? '?' : '&') + 'cb=' + Date.now();
+    return fetch(url, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function (text) {
+        DATA = toRecords(parseCSV(text));
+        loadedAt = new Date();
+        if (state.cat !== 'All' && !DATA.some(function (d) { return d.c === state.cat; })) state.cat = 'All';
+        render();
+      })
+      .catch(function (err) {
+        $('status').textContent = 'Could not load the image list (' + err.message + '). Try Refresh in a moment.';
+      })
+      .then(function () { btn.disabled = false; btn.textContent = 'Refresh'; });
+  }
+
+  function render() { renderCats(); renderGrid(); }
+  function update(patch) {
+    for (var k in patch) state[k] = patch[k];
+    state.shown = PAGE;
+    render();
+  }
+
+  $('cats').addEventListener('click', function (e) {
+    var b = e.target.closest('.cat');
+    if (b) { update({ cat: b.getAttribute('data-cat') }); window.scrollTo(0, 0); }
+  });
+  $('catSelect').addEventListener('change', function (e) { update({ cat: e.target.value }); });
+  $('sort').addEventListener('change', function (e) { update({ sort: e.target.value }); });
+  var timer;
+  $('q').addEventListener('input', function (e) {
+    clearTimeout(timer);
+    timer = setTimeout(function () { update({ q: e.target.value.trim() }); }, 150);
+  });
+  $('more').addEventListener('click', function () { state.shown += PAGE; renderGrid(); });
+
+  $('grid').addEventListener('click', function (e) {
+    var b = e.target.closest('.copy');
+    if (!b) return;
+    var url = b.getAttribute('data-url');
+    var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy link'; }, 1500); };
+    var fallback = function () {
+      var ta = document.createElement('textarea');
+      ta.value = url; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (err) { b.textContent = 'Copy failed'; }
+      ta.remove();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, fallback);
+    } else { fallback(); }
+  });
+
+  $('refresh').addEventListener('click', load);
+
+  $('status').textContent = 'Loading images…';
+  load();
+</script>
+</body>
+</html>

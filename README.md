@@ -1,0 +1,29 @@
+# BBC Stock Image Library
+
+A searchable gallery of the iStock images Brain Bytes Creative has downloaded, grouped by category.
+
+**Live site:** https://brainbytescreative1.github.io/bbc-stock-images/
+
+## How it stays up to date
+
+The page has no image list of its own. Each time it opens (or someone clicks **Refresh**), it reads the **Downloads** tab of the "iStock Image Categories" Google Sheet. It reads the tab's "Publish to web" CSV copy, which is read-only and doesn't expose the sheet itself. Google republishes that copy a few minutes after each edit, so a change shows up on the site within about 5 minutes. Nothing in this repo needs to change.
+
+The sheet must keep these column headers on its Downloads tab (order doesn't matter):
+
+| Column | What goes in it |
+|---|---|
+| Preview | `=IMAGE("thumbnail address")`, which shows the photo in the sheet |
+| Category | The folder or category name. A new name becomes a new category on the site |
+| Title | A short description, used by the site's search |
+| iStock URL | The image's page on iStock |
+| Thumbnail URL | Filled in automatically from Preview. Don't type in it |
+
+## Adding an image
+
+1. Open the image's page on iStock, right-click the photo and choose **Copy image address**.
+2. In a new row of the sheet, type `=IMAGE("` then paste the address and finish it with `")`.
+3. Fill in Category, Title and iStock URL.
+
+## Changing the page
+
+Everything is in `index.html`. The data source is the `DATA_URL` line near the top of the script. GitHub Pages republishes within a minute or two of a push to `main`.
