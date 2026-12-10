@@ -112,6 +112,8 @@
     border: 1px solid var(--line); text-decoration: none;
   }
   .copy { width: 100%; cursor: pointer; font: inherit; font-size: 12px; }
+  .actions { display: flex; gap: 6px; margin-top: auto; }
+  .actions .copy { margin-top: 0; flex: 1; width: auto; }
   .copy:hover { border-color: var(--muted); }
   .empty { padding: 60px 0; text-align: center; color: var(--muted); }
   .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 14px; }
@@ -175,7 +177,7 @@
 
 <script>
   // Where the data comes from: the spreadsheet's Downloads tab, as CSV.
-  // Needs columns named Category, Title, Link and Thumbnail URL (an older "iStock URL" header also works).
+  // Needs columns named Category, Title, Link and Thumbnail URL (an older "iStock URL" header also works). An optional Alt Text column is shown and searchable.
   var DATA_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRx5H4eCvhR9eWhAXmToXbj9HCqFuwR3WY-n1lTqwjLzrsN5shrfWPzBwB66gHzc4QGhR9oq5IvgfnW/pub?gid=0&single=true&output=csv';
 
   var DATA = [];
@@ -205,7 +207,7 @@
     var list = DATA.filter(function (d) {
       if (state.cat !== 'All' && d.c !== state.cat) return false;
       if (state.src !== 'All' && source(d.u) !== state.src) return false;
-      var hay = (d.t + ' ' + d.c).toLowerCase();
+      var hay = (d.t + ' ' + d.c + ' ' + d.a).toLowerCase();
       return words.every(function (w) { return hay.indexOf(w) !== -1; });
     });
     if (state.sort === 'title') list = list.slice().sort(function (a, b) { return a.t.localeCompare(b.t); });
@@ -254,12 +256,16 @@
     $('grid').innerHTML = page.map(function (d) {
       return '<article class="card">' +
         '<a class="thumb" href="' + esc(d.u) + '" target="_blank" rel="noopener" title="Open in a new tab">' +
-          (d.i ? '<img loading="lazy" referrerpolicy="no-referrer" src="' + esc(d.i) + '" alt="' + esc(d.t) + '">' : '') +
+          (d.i ? '<img loading="lazy" referrerpolicy="no-referrer" src="' + esc(d.i) + '" alt="' + esc(d.a || d.t) + '">' : '') +
         '</a>' +
         '<div class="meta"><p class="title">' + esc(d.t) + '</p>' +
           '<p class="info"><b>Category:</b> ' + esc(d.c) + '</p>' +
           '<p class="info"><b>Source:</b> ' + source(d.u) + '</p>' +
-          '<button type="button" class="copy" data-url="' + esc(d.u) + '">Copy link</button>' +
+          (d.a ? '<p class="info"><b>Alt text:</b> ' + esc(d.a) + '</p>' : '') +
+          '<div class="actions">' +
+            '<button type="button" class="copy" data-copy="' + esc(d.u) + '" data-label="Copy link">Copy link</button>' +
+            (d.a ? '<button type="button" class="copy" data-copy="' + esc(d.a) + '" data-label="Copy alt text">Copy alt text</button>' : '') +
+          '</div>' +
         '</div></article>';
     }).join('');
     $('empty').hidden = list.length > 0;
@@ -310,13 +316,13 @@
   function toRecords(rows) {
     var head = (rows[0] || []).map(function (h) { return h.trim().toLowerCase(); });
     var col = function (n) { return head.indexOf(n); };
-    var cC = col('category'), cT = col('title'), cU = col('link') >= 0 ? col('link') : col('istock url'), cI = col('thumbnail url');
+    var cC = col('category'), cT = col('title'), cU = col('link') >= 0 ? col('link') : col('istock url'), cI = col('thumbnail url'), cA = col('alt text');
     if (cU < 0 || cI < 0) throw new Error('The sheet needs "Link" and "Thumbnail URL" columns.');
     var out = [];
     for (var r = 1; r < rows.length; r++) {
       var x = rows[r], u = (x[cU] || '').trim(), img = (x[cI] || '').trim();
       if (!u && !img) continue;
-      out.push({ t: (x[cT] || '').trim(), c: (x[cC] || '').trim() || 'Uncategorized', u: u, i: /^https:\/\//.test(img) ? img : '' });
+      out.push({ t: (x[cT] || '').trim(), c: (x[cC] || '').trim() || 'Uncategorized', u: u, i: /^https:\/\//.test(img) ? img : '', a: cA >= 0 ? (x[cA] || '').trim() : '' });
     }
     return out;
   }
@@ -380,8 +386,8 @@
   $('grid').addEventListener('click', function (e) {
     var b = e.target.closest('.copy');
     if (!b) return;
-    var url = b.getAttribute('data-url');
-    var done = function () { b.textContent = 'Copied!'; setTimeout(function () { b.textContent = 'Copy link'; }, 1500); };
+    var url = b.getAttribute('data-copy'), label = b.getAttribute('data-label');
+    var done = function () { b.textContent = 'Copied!'; setTimeout(function () { b.textContent = label; }, 1500); };
     var fallback = function () {
       var ta = document.createElement('textarea');
       ta.value = url; document.body.appendChild(ta); ta.select();

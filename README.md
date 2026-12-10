@@ -17,12 +17,13 @@ The sheet must keep these column headers on its Downloads tab (order doesn't mat
 | Title | A short description, used by the site's search |
 | Link | The image's page on iStock, or its Google Drive file |
 | Thumbnail URL | Filled in automatically from Preview. Don't type in it |
+| Alt Text | Optional. A one-sentence description of what the image shows, for use as alt text. The site shows it on the card with a **Copy alt text** button and includes it in search |
 
 ## Adding an image
 
 1. Open the image's page on iStock, right-click the photo and choose **Copy image address**.
 2. In a new row of the sheet, type `=IMAGE("` then paste the address and finish it with `")`.
-3. Fill in Category, Title and Link.
+3. Fill in Category, Title and Link, and Alt Text if you have it.
 
 ## Changing the page
 
