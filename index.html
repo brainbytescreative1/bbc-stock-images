@@ -113,7 +113,16 @@
   .copy { width: 100%; cursor: pointer; font: inherit; font-size: 12px; }
   .copy:hover { border-color: var(--muted); }
   .empty { padding: 60px 0; text-align: center; color: var(--muted); }
-  .more { display: block; margin: 24px auto 0; }
+  .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 14px; }
+  .pager.bottom { margin: 24px 0 0; }
+  .pager[hidden] { display: none; }
+  .pager .per { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .pager select, .pager button { height: 32px; padding: 0 10px; font-size: 13px; border-radius: 8px; }
+  .pager .pages { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .pager .pages button { min-width: 32px; }
+  .pager .pages button[aria-current="page"] { background: var(--ink); color: var(--panel); border-color: var(--ink); cursor: default; }
+  .pager .pages button:disabled:not([aria-current]) { opacity: .4; cursor: default; }
+  .pager .gap { padding: 0 4px; color: var(--muted); }
   .catselect { display: none; }
   @media (max-width: 760px) {
     .layout { grid-template-columns: 1fr; padding: 16px; }
@@ -149,9 +158,10 @@
   </nav>
   <main>
     <p class="status" id="status"></p>
+    <div class="pager" id="pagerTop"></div>
     <div class="grid" id="grid"></div>
     <div class="empty" id="empty" hidden>No images match. Try a different word or category.</div>
-    <button class="more" id="more" type="button" hidden>Show more</button>
+    <div class="pager bottom" id="pagerBottom"></div>
   </main>
 </div>
 
@@ -161,8 +171,8 @@
   var DATA_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRx5H4eCvhR9eWhAXmToXbj9HCqFuwR3WY-n1lTqwjLzrsN5shrfWPzBwB66gHzc4QGhR9oq5IvgfnW/pub?gid=0&single=true&output=csv';
 
   var DATA = [];
-  var PAGE = 120;
-  var state = { cat: 'All', q: '', sort: 'sheet', shown: PAGE };
+  var PER_PAGE_OPTIONS = [25, 50, 100];
+  var state = { cat: 'All', q: '', sort: 'sheet', per: 25, page: 1 };
   var loadedAt = new Date();
 
   var $ = function (id) { return document.getElementById(id); };
@@ -211,7 +221,10 @@
 
   function renderGrid() {
     var list = filtered();
-    var page = list.slice(0, state.shown);
+    var pages = Math.max(1, Math.ceil(list.length / state.per));
+    if (state.page > pages) state.page = pages;
+    var start = (state.page - 1) * state.per;
+    var page = list.slice(start, start + state.per);
     $('grid').innerHTML = page.map(function (d) {
       return '<article class="card">' +
         '<a class="thumb" href="' + esc(d.u) + '" target="_blank" rel="noopener" title="Open in a new tab">' +
@@ -224,11 +237,30 @@
         '</div></article>';
     }).join('');
     $('empty').hidden = list.length > 0;
-    $('more').hidden = list.length <= state.shown;
-    $('more').textContent = 'Show more (' + (list.length - state.shown) + ' left)';
+    var pager = pagerHTML(list.length, pages, start, page.length);
+    $('pagerTop').innerHTML = pager; $('pagerBottom').innerHTML = pager;
+    $('pagerTop').hidden = $('pagerBottom').hidden = list.length === 0;
     var where = state.cat === 'All' ? 'all categories' : state.cat;
     $('status').textContent = list.length + ' image' + (list.length === 1 ? '' : 's') + ' in ' + where +
       ' · synced from the spreadsheet at ' + loadedAt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  }
+
+  function pagerHTML(total, pages, start, count) {
+    var cur = state.page, nums = [], i;
+    for (i = 1; i <= pages; i++) {
+      if (i === 1 || i === pages || Math.abs(i - cur) <= 1) nums.push(i);
+      else if (nums[nums.length - 1] !== '…') nums.push('…');
+    }
+    var per = '<label class="per">Show <select class="perpage" aria-label="Images per page">' +
+      PER_PAGE_OPTIONS.map(function (n) { return '<option value="' + n + '"' + (n === state.per ? ' selected' : '') + '>' + n + '</option>'; }).join('') +
+      '</select> per page · ' + (total ? (start + 1) + '–' + (start + count) : 0) + ' of ' + total + '</label>';
+    var btns = '<button type="button" data-page="' + (cur - 1) + '"' + (cur <= 1 ? ' disabled' : '') + ' aria-label="Previous page">‹ Prev</button>' +
+      nums.map(function (n) {
+        return n === '…' ? '<span class="gap">…</span>' :
+          '<button type="button" data-page="' + n + '"' + (n === cur ? ' aria-current="page" disabled' : '') + '>' + n + '</button>';
+      }).join('') +
+      '<button type="button" data-page="' + (cur + 1) + '"' + (cur >= pages ? ' disabled' : '') + ' aria-label="Next page">Next ›</button>';
+    return per + '<div class="pages">' + btns + '</div>';
   }
 
   function parseCSV(text) {
@@ -284,7 +316,7 @@
   function render() { renderCats(); renderGrid(); }
   function update(patch) {
     for (var k in patch) state[k] = patch[k];
-    state.shown = PAGE;
+    state.page = 1;
     render();
   }
 
@@ -299,7 +331,20 @@
     clearTimeout(timer);
     timer = setTimeout(function () { update({ q: e.target.value.trim() }); }, 150);
   });
-  $('more').addEventListener('click', function () { state.shown += PAGE; renderGrid(); });
+  ['pagerTop', 'pagerBottom'].forEach(function (id) {
+    $(id).addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-page]');
+      if (!b || b.disabled) return;
+      state.page = +b.getAttribute('data-page');
+      renderGrid();
+      $('status').scrollIntoView({ block: 'start' });
+    });
+    $(id).addEventListener('change', function (e) {
+      if (!e.target.classList.contains('perpage')) return;
+      state.per = +e.target.value; state.page = 1;
+      renderGrid();
+    });
+  });
 
   $('grid').addEventListener('click', function (e) {
     var b = e.target.closest('.copy');
