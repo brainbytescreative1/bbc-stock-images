@@ -380,9 +380,11 @@
     $(id).addEventListener('click', function (e) {
       var b = e.target.closest('button[data-page]');
       if (!b || b.disabled) return;
+      // Keep the clicked pager where it was on screen, so the next click is in the same spot.
+      var pager = $(id), before = pager.getBoundingClientRect().top;
       state.page = +b.getAttribute('data-page');
       renderGrid();
-      $('status').scrollIntoView({ block: 'start' });
+      window.scrollBy(0, pager.getBoundingClientRect().top - before);
     });
     $(id).addEventListener('change', function (e) {
       if (!e.target.classList.contains('perpage')) return;

@@ -19,6 +19,10 @@ The sheet must keep these column headers on its Downloads tab (order doesn't mat
 | Thumbnail URL | Filled in automatically from Preview. Don't type in it |
 | Alt Text | Optional. A one-sentence description of what the image shows, for use as alt text. The site shows it on the card with a **Copy alt text** button and includes it in search |
 
+## Searching
+
+The search box looks at each image's Title, Category and Alt Text. When you type several words, it shows only images that contain all of them, in any of those fields and in any order. Capital letters and punctuation don't matter, so "xray" also finds "X-ray". The Source and Category filters narrow the results further.
+
 ## Adding an image
 
 1. Open the image's page on iStock, right-click the photo and choose **Copy image address**.
