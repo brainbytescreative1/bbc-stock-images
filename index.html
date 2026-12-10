@@ -112,8 +112,8 @@
     border: 1px solid var(--line); text-decoration: none;
   }
   .copy { width: 100%; cursor: pointer; font: inherit; font-size: 12px; }
-  .actions { display: flex; gap: 6px; margin-top: auto; }
-  .actions .copy { margin-top: 0; flex: 1; width: auto; }
+  .actions { display: flex; flex-direction: column; gap: 6px; margin-top: auto; }
+  .actions .copy { margin-top: 0; white-space: nowrap; }
   .copy:hover { border-color: var(--muted); }
   .empty { padding: 60px 0; text-align: center; color: var(--muted); }
   .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 14px; }
