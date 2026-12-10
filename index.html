@@ -74,6 +74,7 @@
   nav { position: sticky; top: 90px; align-self: start; max-height: calc(100vh - 110px); overflow: auto; }
   nav h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; }
   .cats { display: flex; flex-direction: column; gap: 2px; }
+  .srcs { margin-bottom: 20px; }
   .cat {
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
     width: 100%; height: auto; padding: 7px 10px; border: 0; border-radius: 8px;
@@ -157,7 +158,9 @@
 </header>
 
 <div class="layout">
-  <nav aria-label="Categories">
+  <nav aria-label="Filters">
+    <h2>Source</h2>
+    <div class="cats srcs" id="srcs"></div>
     <h2>Categories</h2>
     <div class="cats" id="cats"></div>
   </nav>
@@ -210,7 +213,21 @@
     return list;
   }
 
+  function renderSources() {
+    var counts = { All: 0, iStock: 0, Drive: 0 };
+    DATA.forEach(function (d) {
+      if (state.cat !== 'All' && d.c !== state.cat) return;
+      counts.All++; var s = source(d.u); if (s in counts) counts[s]++;
+    });
+    $('srcs').innerHTML = ['All', 'iStock', 'Drive'].map(function (k) {
+      return '<button type="button" class="cat" data-src="' + k + '" aria-pressed="' + (k === state.src) + '">' +
+        '<span>' + (k === 'All' ? 'All sources' : k) + '</span><span class="n">' + counts[k] + '</span></button>';
+    }).join('');
+    $('src').value = state.src;
+  }
+
   function renderCats() {
+    renderSources();
     var cats = categories();
     $('cats').innerHTML = cats.map(function (c) {
       return '<button type="button" class="cat" data-cat="' + esc(c.name) + '" aria-pressed="' + (c.name === state.cat) + '">' +
@@ -329,6 +346,10 @@
     render();
   }
 
+  $('srcs').addEventListener('click', function (e) {
+    var b = e.target.closest('.cat');
+    if (b) { update({ src: b.getAttribute('data-src') }); window.scrollTo(0, 0); }
+  });
   $('cats').addEventListener('click', function (e) {
     var b = e.target.closest('.cat');
     if (b) { update({ cat: b.getAttribute('data-cat') }); window.scrollTo(0, 0); }
