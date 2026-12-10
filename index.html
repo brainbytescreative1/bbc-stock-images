@@ -108,9 +108,12 @@
     font-size: 12px; color: var(--muted); background: var(--chip);
     padding: 2px 8px; border-radius: 999px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .copy {
-    height: 28px; padding: 0 10px; font-size: 12px; border-radius: 8px; flex: none;
+  .open {
+    display: inline-flex; align-items: center; height: 28px; padding: 0 10px; font-size: 12px;
+    border-radius: 8px; flex: none; color: var(--ink); background: var(--panel);
+    border: 1px solid var(--line); text-decoration: none;
   }
+  .open:hover { border-color: var(--muted); }
   .empty { padding: 60px 0; text-align: center; color: var(--muted); }
   .more { display: block; margin: 24px auto 0; }
   .catselect { display: none; }
@@ -156,7 +159,7 @@
 
 <script>
   // Where the data comes from: the spreadsheet's Downloads tab, as CSV.
-  // Needs columns named Category, Title, iStock URL and Thumbnail URL.
+  // Needs columns named Category, Title, Link and Thumbnail URL (an older "iStock URL" header also works).
   var DATA_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRx5H4eCvhR9eWhAXmToXbj9HCqFuwR3WY-n1lTqwjLzrsN5shrfWPzBwB66gHzc4QGhR9oq5IvgfnW/pub?gid=0&single=true&output=csv';
 
   var DATA = [];
@@ -207,12 +210,12 @@
     var page = list.slice(0, state.shown);
     $('grid').innerHTML = page.map(function (d) {
       return '<article class="card">' +
-        '<a class="thumb" href="' + esc(d.u) + '" target="_blank" rel="noopener" title="Open on iStock">' +
+        '<a class="thumb" href="' + esc(d.u) + '" target="_blank" rel="noopener" title="Open in a new tab">' +
           (d.i ? '<img loading="lazy" referrerpolicy="no-referrer" src="' + esc(d.i) + '" alt="' + esc(d.t) + '">' : '') +
         '</a>' +
         '<div class="meta"><p class="title">' + esc(d.t) + '</p>' +
           '<div class="row"><span class="tag">' + esc(d.c) + '</span>' +
-          '<button type="button" class="copy" data-url="' + esc(d.u) + '">Copy link</button></div>' +
+          '<a class="open" href="' + esc(d.u) + '" target="_blank" rel="noopener">Open link</a></div>' +
         '</div></article>';
     }).join('');
     $('empty').hidden = list.length > 0;
@@ -244,8 +247,8 @@
   function toRecords(rows) {
     var head = (rows[0] || []).map(function (h) { return h.trim().toLowerCase(); });
     var col = function (n) { return head.indexOf(n); };
-    var cC = col('category'), cT = col('title'), cU = col('istock url'), cI = col('thumbnail url');
-    if (cU < 0 || cI < 0) throw new Error('The sheet needs "iStock URL" and "Thumbnail URL" columns.');
+    var cC = col('category'), cT = col('title'), cU = col('link') >= 0 ? col('link') : col('istock url'), cI = col('thumbnail url');
+    if (cU < 0 || cI < 0) throw new Error('The sheet needs "Link" and "Thumbnail URL" columns.');
     var out = [];
     for (var r = 1; r < rows.length; r++) {
       var x = rows[r], u = (x[cU] || '').trim(), img = (x[cI] || '').trim();
@@ -292,22 +295,6 @@
     timer = setTimeout(function () { update({ q: e.target.value.trim() }); }, 150);
   });
   $('more').addEventListener('click', function () { state.shown += PAGE; renderGrid(); });
-
-  $('grid').addEventListener('click', function (e) {
-    var b = e.target.closest('.copy');
-    if (!b) return;
-    var url = b.getAttribute('data-url');
-    var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy link'; }, 1500); };
-    var fallback = function () {
-      var ta = document.createElement('textarea');
-      ta.value = url; document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); done(); } catch (err) { b.textContent = 'Copy failed'; }
-      ta.remove();
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(done, fallback);
-    } else { fallback(); }
-  });
 
   $('refresh').addEventListener('click', load);
 

@@ -15,14 +15,14 @@ The sheet must keep these column headers on its Downloads tab (order doesn't mat
 | Preview | `=IMAGE("thumbnail address")`, which shows the photo in the sheet |
 | Category | The folder or category name. A new name becomes a new category on the site |
 | Title | A short description, used by the site's search |
-| iStock URL | The image's page on iStock |
+| Link | The image's page on iStock, or its Google Drive file |
 | Thumbnail URL | Filled in automatically from Preview. Don't type in it |
 
 ## Adding an image
 
 1. Open the image's page on iStock, right-click the photo and choose **Copy image address**.
 2. In a new row of the sheet, type `=IMAGE("` then paste the address and finish it with `")`.
-3. Fill in Category, Title and iStock URL.
+3. Fill in Category, Title and Link.
 
 ## Changing the page
 
